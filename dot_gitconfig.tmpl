@@ -6,3 +6,31 @@
 {{- if ne .secrets "none" }}
 # Commit signing key, pulled from the password manager, goes here.
 {{- end }}
+{{- if eq .chezmoi.os "darwin" }}
+# macOS has no image /etc/gitconfig, so these defaults live here.
+# Keep them in step with the image's.
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+{{-   if .signing_key }}
+# Commits and tags signed by the Secretive key: the private half never leaves
+# the Secure Enclave, and each signature goes through Secretive's agent.
+[user]
+	signingKey = key::{{ .signing_key }}
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
+[commit]
+	gpgSign = true
+[tag]
+	gpgSign = true
+{{-   end }}
+{{- end }}

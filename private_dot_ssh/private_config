@@ -1,0 +1,7 @@
+# ~/.ssh/config, from chezmoi. Put your own Host entries in ~/.ssh/config.d/;
+# this file gets replaced on apply.
+Include config.d/*
+
+Host *
+  # Secretive's agent: keys in the Secure Enclave, Touch ID on each use.
+  IdentityAgent "~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh"

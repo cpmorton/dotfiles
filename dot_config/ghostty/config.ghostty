@@ -1,0 +1,14 @@
+# Ghostty: https://ghostty.org/docs/config/reference
+
+# Homebrew's owner account owns Ghostty.app, so its built-in updater can't
+# replace it; `brew upgrade` does that instead.
+auto-update = off
+
+# Installed per user by chezmoi (see .chezmoiexternal.toml.tmpl).
+font-family = JetBrainsMono Nerd Font
+font-size = 14
+
+# Option works as Alt in the shell and Neovim on every keyboard layout.
+macos-option-as-alt = true
+
+window-save-state = always

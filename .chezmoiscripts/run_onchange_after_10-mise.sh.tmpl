@@ -1,0 +1,14 @@
+#!/bin/bash
+# Installs this account's Python, uv and Node from ~/.config/mise/config.toml.
+# Reruns whenever that file changes: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# mise itself comes from the machine: Homebrew on a Mac, the image on
+# daily-driver-os. Without it (a Codespace, say) this does nothing.
+set -euo pipefail
+[[ -d /opt/homebrew/bin ]] && PATH="/opt/homebrew/bin:${PATH}"
+if ! command -v mise >/dev/null; then
+	echo "mise isn't installed here; skipping language versions" >&2
+	exit 0
+fi
+# Not fatal: an offline first login shouldn't stop the rest of the dotfiles.
+# The next apply after this file changes, or `mise install`, tries again.
+mise install --yes || echo "mise install failed; run 'mise install' when you're online" >&2

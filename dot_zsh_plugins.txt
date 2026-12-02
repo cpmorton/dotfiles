@@ -1,0 +1,7 @@
+# antidote plugin list: one GitHub repo per line, loaded in this order and
+# compiled to ~/.zsh_plugins.zsh. Plugins are cloned per user on first start.
+zsh-users/zsh-completions path:src kind:fpath
+zsh-users/zsh-autosuggestions
+zsh-users/zsh-syntax-highlighting
+# history-substring-search must come after syntax-highlighting
+zsh-users/zsh-history-substring-search

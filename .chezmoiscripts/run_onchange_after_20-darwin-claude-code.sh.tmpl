@@ -1,0 +1,13 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Claude Code from Anthropic's native installer: per user in ~/.local/bin, and
+# it keeps itself up to date (the Homebrew cask doesn't).
+set -euo pipefail
+if [[ -x ${HOME}/.local/bin/claude ]]; then
+	exit 0
+fi
+tmp="$(mktemp)"
+trap 'rm -f "${tmp}"' EXIT
+curl -fsSL https://claude.ai/install.sh -o "${tmp}"
+bash "${tmp}"
+{{ end -}}

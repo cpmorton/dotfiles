@@ -1,2 +1,20 @@
 README.md
 LICENSE
+install.sh
+macos
+macos/**
+
+{{- /* Mac only. The shell and editor settings (zsh, Starship, mise, LazyVim)
+       apply everywhere; these are tied to Mac apps: Ghostty, Secretive's
+       SSH agent and signing key, and Homebrew's docker plugins. */}}
+{{- if ne .chezmoi.os "darwin" }}
+.chezmoiscripts/*-darwin-*
+.config/ghostty
+.config/ghostty/**
+.config/git
+.config/git/**
+.ssh
+.ssh/**
+.docker
+.docker/**
+{{- end }}

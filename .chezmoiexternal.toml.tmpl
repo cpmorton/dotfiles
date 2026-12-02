@@ -1,0 +1,24 @@
+# antidote, the zsh plugin manager, for this account on every OS. Same release
+# and checksum as Homebrew's formula; bump version and checksum together.
+[".local/share/antidote"]
+    type = "archive"
+    url = "https://github.com/mattmc3/antidote/archive/refs/tags/v2.4.0.tar.gz"
+    checksum.sha256 = "c35f87c063211ffb4b39de4f152b7846e3df6335aa8f4fe6edd19ea0dae3046b"
+    stripComponents = 1
+    exact = true
+
+{{- /* A Codespace has no screen of its own: its fonts are the browser's. */}}
+{{- if not (env "CODESPACES") }}
+{{- $fonts := ".local/share/fonts/JetBrainsMonoNerdFont" }}
+{{- if eq .chezmoi.os "darwin" }}{{ $fonts = "Library/Fonts/JetBrainsMonoNerdFont" }}{{ end }}
+
+# JetBrains Mono Nerd Font for this account only (~/Library/Fonts on a Mac,
+# ~/.local/share/fonts on Linux), so it needs no admin. OFL-licensed: fine for
+# work use. Pinned to the release the Homebrew cask uses; bump version and
+# checksum together.
+[{{ $fonts | quote }}]
+    type = "archive"
+    url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz"
+    checksum.sha256 = "04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf"
+    include = ["JetBrainsMonoNerdFont-*.ttf", "OFL.txt"]
+{{- end }}

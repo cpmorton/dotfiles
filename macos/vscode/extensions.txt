@@ -1,0 +1,6 @@
+# Installed in every account. Kept short on purpose: a project's extensions
+# belong in its devcontainer.json, so they come with the repo, not the Mac.
+asvetliakov.vscode-neovim
+ms-vscode-remote.remote-containers
+anthropic.claude-code
+editorconfig.editorconfig
