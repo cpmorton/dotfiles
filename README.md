@@ -18,8 +18,8 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/cpmorton/dotfiles/main/ins
 
 | Where you run it | What happens | You need |
 | --- | --- | --- |
-| A Mac with nothing set up yet | Sets up the Mac for everyone (Homebrew and the shared tools, once), then your own account | An administrator account |
-| A Mac someone already set up | Sets up your own account only: no admin, nothing outside your home | Any account |
+| A Mac set up with [daily-driver-mac](https://github.com/cpmorton/daily-driver-mac) | Sets up your own account: no admin, nothing outside your home | Any account |
+| A Mac nobody has set up yet | Stops and points to daily-driver-mac: an administrator sets up the Mac first | |
 | [`daily-driver-os`](https://github.com/cpmorton/daily-driver-os) | Nothing to install: the image applies these dotfiles at login. Tells you to run `ujust dotfiles` to apply now | Nothing |
 | Any other Linux, or a Codespace | Installs chezmoi in `~/.local/bin` and applies your settings: git, the GitHub sign-in, and the zsh and Neovim setup for when those are installed | Nothing |
 
@@ -41,37 +41,15 @@ shows what an apply would change before it does.
 
 ## On a Mac
 
-Apple Silicon only. A Mac is set up in two layers, so it can have several
-accounts that share tools but not settings.
-
-**The machine layer** ([`macos/machine.sh`](macos/machine.sh)), run once per
-Mac by an administrator. Each step says what it will do and asks first:
-
-1. Xcode Command Line Tools.
-2. `brewadmin`: a hidden standard account that owns Homebrew. No password, no
-   login, no admin rights. This is Homebrew's own
-   [dedicated managing account](https://docs.brew.sh/Homebrew-for-Mac-Admins)
-   pattern: every account runs the same tools, and no one person's account
-   owns what everyone runs.
-3. Homebrew at `/opt/homebrew`, owned by `brewadmin`.
-4. `/etc/homebrew/brew.env`: no analytics, and apps go to
-   `/Applications/Homebrew`.
-5. Touch ID for `sudo`.
-6. Everything in [`macos/Brewfile`](macos/Brewfile).
-7. The firewall on. FileVault is reported, not changed: where its recovery
-   key goes is a policy decision.
-
-Rerun it any time with `DOTFILES_MACHINE=1` in front of the one-liner, or
-`bash macos/machine.sh --dry-run` from a clone to see what it would do.
-Administrators install and upgrade with plain `brew`: the shell routes those
-commands through `brew as-brew-user` for them.
-
-**The user layer**, run by each account, the first administrator included.
-Everything lands in that account's home:
+Apple Silicon only. The Mac itself (Homebrew, the tools and apps every account
+shares) comes first, once, from
+[daily-driver-mac](https://github.com/cpmorton/daily-driver-mac): a tutorial
+and a script that runs it. Then each account runs the one-liner above, and
+everything lands in that account's home:
 
 - **Shell:** zsh with [antidote](https://antidote.sh/) plugins, the
   [Starship](https://starship.rs/) prompt, fzf, and `~/.zshrc.local` for
-  anything that's only yours.
+  anything that's only yours. The same on Linux.
 - **Terminal:** Ghostty, with JetBrains Mono Nerd Font in your own
   `~/Library/Fonts`.
 - **Languages:** Python, uv and Node through [mise](https://mise.jdx.dev/),
@@ -86,12 +64,6 @@ Everything lands in that account's home:
   VM per account.
 - **macOS:** a few Finder, Dock, keyboard and screenshot preferences, listed in
   `.chezmoiscripts/run_onchange_after_40-darwin-defaults.sh.tmpl`.
-
-### Adding someone to the Mac
-
-1. An administrator creates their account in System Settings, Users & Groups.
-   A standard account is enough.
-2. They log in and run the one-liner. That's all.
 
 ### After the first run
 
@@ -161,7 +133,6 @@ repository on both and checks which files land.
 | `.chezmoi.toml.tmpl` | `~/.config/chezmoi/chezmoi.toml` | Name and email, once per machine: unattended, your account's full name and GitHub's no-reply address. Holds the `secrets` switch, and on a Mac `signing_key` and `ollama` |
 | `dot_gitconfig.tmpl` | `~/.gitconfig` | Your name and email are personal. On Linux, git's defaults and the gh credential helper are in the image's `/etc/gitconfig`; a Mac has no image, so they're here too, with commit signing |
 | `run_after_20-github-auth.sh` | nothing on disk | `gh auth login` stores a token in your keyring: a secret, per user. Runs on every apply, so the sign-in waits for one with a terminal |
-| `macos/machine.sh`, `macos/Brewfile` | nothing in your home | The Mac's machine layer, above |
 | `macos/vscode/` | `~/Library/Application Support/Code/User/settings.json` (a link) and extensions | VS Code kept light: devcontainers carry each project's extensions |
 | `dot_zprofile`, `dot_zshrc`, `dot_zsh_plugins.txt` | `~/.zprofile`, `~/.zshrc`, `~/.zsh_plugins.txt` | zsh, the same on every OS |
 | `dot_config/` | `~/.config/` (starship, mise, nvim everywhere; ghostty and git signing on a Mac) | Tool settings |
@@ -172,6 +143,10 @@ repository on both and checks which files land.
 
 ## Moved out of this repository
 
+- The Mac's machine layer (Homebrew's owner account, the shared Brewfile,
+  Touch ID for sudo, the firewall): now
+  [daily-driver-mac](https://github.com/cpmorton/daily-driver-mac), written
+  as a tutorial.
 - VS Code's `settings.json` for podman on Linux: replaced by the image's
   `podman-docker`, `docker-compose` link and `DOCKER_HOST`, which work for
   every account with no settings.

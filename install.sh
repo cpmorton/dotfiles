@@ -9,7 +9,6 @@ set -eu
 
 owner="${DOTFILES_OWNER:-cpmorton}"
 ref="${DOTFILES_REF:-main}"
-raw="https://raw.githubusercontent.com/${owner}/dotfiles/${ref}"
 
 say() { printf '==> %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -40,23 +39,15 @@ apply_from() { # $1 = chezmoi binary
 macos() {
 	[ "$(uname -m)" = arm64 ] || die "this setup targets Apple Silicon Macs only"
 
-	# The machine layer (Homebrew and its owner account) is set up once per Mac
-	# by an administrator. Every later account only needs its own user layer.
-	if [ ! -x /opt/homebrew/bin/brew ] || [ "${DOTFILES_MACHINE:-0}" = 1 ]; then
-		if ! id -Gn | tr ' ' '\n' | grep -qx admin; then
-			die "Homebrew isn't set up on this Mac yet. Ask an administrator to run this same command first."
-		fi
-		say "Setting up the machine layer (once per Mac)"
-		tmp="$(mktemp -d)"
-		trap 'rm -rf "${tmp}"' EXIT
-		curl -fsSL "${raw}/macos/machine.sh" -o "${tmp}/machine.sh"
-		curl -fsSL "${raw}/macos/Brewfile" -o "${tmp}/Brewfile"
-		/bin/bash "${tmp}/machine.sh"
+	# The Mac itself (Homebrew and the tools every account shares) is set up
+	# once per Mac by an administrator, with daily-driver-mac. This sets up your
+	# own account only.
+	if [ ! -x /opt/homebrew/bin/brew ]; then
+		die "This Mac isn't set up yet. An administrator sets it up first; see https://github.com/${owner}/daily-driver-mac"
 	fi
-
 	eval "$(/opt/homebrew/bin/brew shellenv)"
 	command -v chezmoi >/dev/null 2>&1 ||
-		die "chezmoi is missing from Homebrew. Ask an administrator to rerun this command with DOTFILES_MACHINE=1."
+		die "chezmoi is missing from Homebrew. Ask an administrator to rerun daily-driver-mac's setup.sh."
 	apply_from "$(command -v chezmoi)"
 }
 
