@@ -1,0 +1,4 @@
+{{- /* Lets `git log --show-signature` verify your own commits locally. */ -}}
+{{- if and (eq .chezmoi.os "darwin") .signing_key -}}
+{{ .email }} {{ .signing_key }}
+{{ end -}}

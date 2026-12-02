@@ -4,12 +4,25 @@
        full name, and GitHub's no-reply address, which keeps a real address
        out of this public repository. */ -}}
 {{- $fullName := .chezmoi.username -}}
-{{- $gecos := index (output "getent" "passwd" .chezmoi.username | splitList ":") 4 | splitList "," | first | trim -}}
-{{- if $gecos -}}
-{{-   $fullName = $gecos -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{- /* macOS has no getent; id -F prints the account's full name. */ -}}
+{{-   $realName := output "id" "-F" | trim -}}
+{{-   if $realName -}}
+{{-     $fullName = $realName -}}
+{{-   end -}}
+{{- else -}}
+{{-   $gecos := index (output "getent" "passwd" .chezmoi.username | splitList ":") 4 | splitList "," | first | trim -}}
+{{-   if $gecos -}}
+{{-     $fullName = $gecos -}}
+{{-   end -}}
 {{- end -}}
 {{- $name := promptStringOnce . "name" "Full name for git commits" $fullName -}}
 {{- $email := promptStringOnce . "email" "Email for git commits" "7408774+cpmorton@users.noreply.github.com" -}}
+{{- /* install.sh run from a clone uses that clone as the source. Remember it,
+       or later `chezmoi update` looks in ~/.local/share/chezmoi and finds nothing. */ -}}
+{{- if ne .chezmoi.sourceDir (joinPath .chezmoi.homeDir ".local/share/chezmoi") }}
+sourceDir = {{ .chezmoi.sourceDir | quote }}{{ "\n\n" }}
+{{- end -}}
 
 [data]
     name = {{ $name | quote }}
@@ -19,3 +32,16 @@
     # changing this line and the `if` blocks, not restructuring the repository.
     #   "none" | "bitwarden" | "onepassword"
     secrets = "none"
+{{- if eq .chezmoi.os "darwin" }}
+{{- /* Not prompts: neither has an answer yet on a fresh Mac. Set them with
+         `chezmoi edit-config`; a later `chezmoi init` keeps what you set. */}}
+{{-   $signingKey := "" }}
+{{-   if hasKey . "signing_key" }}{{ $signingKey = .signing_key }}{{ end }}
+{{-   $ollama := true }}
+{{-   if hasKey . "ollama" }}{{ $ollama = .ollama }}{{ end }}
+    # SSH public key that signs your commits, copied from Secretive
+    # ("ecdsa-sha2-nistp256 AAAA..."). Empty: commits aren't signed.
+    signing_key = {{ $signingKey | quote }}
+    # Start an Ollama server for this account at login.
+    ollama = {{ $ollama }}
+{{- end }}

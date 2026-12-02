@@ -1,0 +1,32 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# VS Code for this account: settings linked to the repo, a short extension list.
+# Reruns whenever the list changes: {{ include "macos/vscode/extensions.txt" | sha256sum }}
+set -euo pipefail
+
+# A symlink, not a copy: changes made in VS Code's settings UI land in the
+# chezmoi source, ready to review and commit.
+user_dir="${HOME}/Library/Application Support/Code/User"
+src={{ joinPath .chezmoi.sourceDir "macos/vscode/settings.json" | quote }}
+mkdir -p "${user_dir}"
+if [[ -e ${user_dir}/settings.json && ! -L ${user_dir}/settings.json ]]; then
+	mv "${user_dir}/settings.json" "${user_dir}/settings.json.before-chezmoi"
+	echo "Saved your previous VS Code settings as settings.json.before-chezmoi"
+fi
+ln -sfn "${src}" "${user_dir}/settings.json"
+
+# Vim motions need key repeat, not the accent picker, when a key is held.
+defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false
+
+code=/opt/homebrew/bin/code
+if [[ ! -x ${code} ]]; then
+	echo "VS Code isn't installed yet (machine layer); skipping extensions" >&2
+	exit 0
+fi
+installed="$("${code}" --list-extensions | tr '[:upper:]' '[:lower:]')"
+grep -Ev '^[[:space:]]*(#|$)' {{ joinPath .chezmoi.sourceDir "macos/vscode/extensions.txt" | quote }} |
+	while read -r ext; do
+		lower="$(tr '[:upper:]' '[:lower:]' <<<"${ext}")"
+		grep -qx "${lower}" <<<"${installed}" || "${code}" --install-extension "${ext}"
+	done
+{{ end -}}

@@ -1,0 +1,35 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Per-user macOS preferences. Each lands in this account's ~/Library/Preferences,
+# so no admin rights are needed and other accounts aren't touched.
+# Keys from macos-defaults.com unless marked otherwise.
+set -euo pipefail
+
+# Finder: every file extension, the path bar, list view, no rename warning
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+defaults write com.apple.finder ShowPathbar -bool true
+defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
+
+# No .DS_Store files on network shares (Apple documents this one) or USB
+# drives (community-known; not on macos-defaults.com)
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
+
+# Screenshots out of the Desktop
+mkdir -p "${HOME}/Pictures/Screenshots"
+defaults write com.apple.screencapture location -string "${HOME}/Pictures/Screenshots"
+
+# Dock hides itself and doesn't add recent apps
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock show-recents -bool false
+
+# Fast key repeat: the fastest values the Keyboard settings pane offers
+# (from experience; not on macos-defaults.com). Takes effect at next login.
+defaults write NSGlobalDomain KeyRepeat -int 2
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+
+for app in Finder Dock SystemUIServer; do
+	killall "${app}" >/dev/null 2>&1 || true
+done
+{{ end -}}

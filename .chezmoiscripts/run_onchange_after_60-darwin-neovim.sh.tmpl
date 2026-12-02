@@ -1,0 +1,13 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Installs LazyVim's plugins at the exact commits in lazy-lock.json, so every
+# account gets the same editor. Reruns when the lockfile changes:
+# {{ include "dot_config/nvim/lazy-lock.json" | sha256sum }}
+set -euo pipefail
+nvim=/opt/homebrew/bin/nvim
+if [[ ! -x ${nvim} ]]; then
+	echo "neovim isn't installed yet (machine layer); skipping" >&2
+	exit 0
+fi
+"${nvim}" --headless "+Lazy! restore" +qa
+{{ end -}}

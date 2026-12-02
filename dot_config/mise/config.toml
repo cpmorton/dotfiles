@@ -1,0 +1,11 @@
+# Per-user tool versions. A repo's own mise.toml overrides these inside it.
+# `mise use -g <tool>@<version>` edits this file; `chezmoi re-add` saves it.
+
+[tools]
+python = "latest"
+uv = "latest"
+node = "lts"
+
+[settings]
+# In a uv project (a uv.lock above you), activate its .venv on cd.
+python.uv_venv_auto = "source"

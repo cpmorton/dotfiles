@@ -1,0 +1,57 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# An Ollama server for this account, started at login by launchd. Models stay in
+# this account's ~/.ollama. Turn it off with `ollama = false` in
+# `chezmoi edit-config`, then `chezmoi apply`.
+# ollama = {{ .ollama }}
+set -euo pipefail
+label=local.ollama
+plist="${HOME}/Library/LaunchAgents/${label}.plist"
+domain="gui/$(id -u)"
+
+launchctl bootout "${domain}/${label}" >/dev/null 2>&1 || true
+{{- if not .ollama }}
+rm -f "${plist}"
+{{- else }}
+
+bin=/opt/homebrew/opt/ollama/bin/ollama
+if [[ ! -x ${bin} ]]; then
+	echo "ollama isn't installed yet (machine layer); skipping" >&2
+	exit 0
+fi
+mkdir -p "${HOME}/Library/LaunchAgents" "${HOME}/Library/Logs"
+# Same settings as Homebrew's own service for ollama. No KeepAlive: only one
+# account at a time can hold 127.0.0.1:11434, and a second logged-in account
+# shouldn't retry forever. That account runs `ollama serve` by hand instead.
+cat >"${plist}" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>${label}</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>${bin}</string>
+		<string>serve</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>OLLAMA_FLASH_ATTENTION</key>
+		<string>1</string>
+		<key>OLLAMA_KV_CACHE_TYPE</key>
+		<string>q8_0</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>${HOME}/Library/Logs/ollama.log</string>
+	<key>StandardErrorPath</key>
+	<string>${HOME}/Library/Logs/ollama.log</string>
+</dict>
+</plist>
+PLIST
+plutil -lint "${plist}" >/dev/null
+launchctl bootstrap "${domain}" "${plist}"
+{{- end }}
+{{ end -}}

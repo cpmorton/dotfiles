@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Shellcheck
+        run: shellcheck -x install.sh macos/machine.sh run_after_20-github-auth.sh
+      - name: install.sh from the checkout, no terminal
+        run: sh ./install.sh </dev/null
+      - name: Linux gets only what it got before the Mac layer
+        # The image applies this repository at login; Mac files must stay off it.
+        run: |
+          got="$("$HOME/.local/bin/chezmoi" managed --include all | sort | tr '\n' ' ')"
+          want=".gitconfig 20-github-auth.sh "
+          echo "managed: ${got}"
+          [ "$(printf '%s\n' ${got} | sort)" = "$(printf '%s\n' ${want} | sort)" ]
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools the checks need
+        run: brew install chezmoi shellcheck antidote starship fzf mise
+      - name: Machine layer, dry run
+        run: bash macos/machine.sh --dry-run
+      - name: User layer from the checkout, no terminal
+        run: chezmoi init --apply --promptDefaults --source "$GITHUB_WORKSPACE" </dev/null
+      - name: Shellcheck the rendered Mac scripts
+        run: |
+          mkdir -p "$RUNNER_TEMP/rendered"
+          for f in .chezmoiscripts/*.sh.tmpl; do
+            chezmoi execute-template --source "$GITHUB_WORKSPACE" <"$f" >"$RUNNER_TEMP/rendered/$(basename "$f" .tmpl)"
+          done
+          shellcheck "$RUNNER_TEMP"/rendered/*.sh
+      - name: The shell starts clean
+        run: |
+          zsh -n ~/.zprofile
+          zsh -n ~/.zshrc
+          out="$(zsh -l -i -c 'echo ok' 2>&1)"
+          echo "${out}"
+          [ "$(printf '%s\n' "${out}" | tail -1)" = ok ]
+          ! printf '%s\n' "${out}" | grep -Ei 'insecure|not found|error'
+      - name: Files landed
+        run: |
+          test -L "$HOME/Library/Application Support/Code/User/settings.json"
+          test -f "$HOME/Library/Fonts/JetBrainsMonoNerdFont/JetBrainsMonoNerdFont-Regular.ttf"
+          test "$(stat -f %Lp "$HOME/.ssh")" = 700
+          plutil -lint "$HOME/Library/LaunchAgents/local.ollama.plist" || echo "no plist: ollama isn't installed here"
+          git config --global --get init.defaultBranch
