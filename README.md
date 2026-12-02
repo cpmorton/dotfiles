@@ -21,7 +21,7 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/cpmorton/dotfiles/main/ins
 | A Mac with nothing set up yet | Sets up the Mac for everyone (Homebrew and the shared tools, once), then your own account | An administrator account |
 | A Mac someone already set up | Sets up your own account only: no admin, nothing outside your home | Any account |
 | [`daily-driver-os`](https://github.com/cpmorton/daily-driver-os) | Nothing to install: the image applies these dotfiles at login. Tells you to run `ujust dotfiles` to apply now | Nothing |
-| Any other Linux, or a Codespace | Installs chezmoi in `~/.local/bin` and applies your git identity and GitHub sign-in | Nothing |
+| Any other Linux, or a Codespace | Installs chezmoi in `~/.local/bin` and applies your settings: git, the GitHub sign-in, and the zsh and Neovim setup for when those are installed | Nothing |
 
 It asks for your name and email for git, once. With no terminal (Codespaces,
 CI, the image at login) it takes the defaults: your account's full name and
@@ -127,9 +127,15 @@ account that's logged in at the same time, run `ollama serve` by hand, or set
 
 ## On daily-driver-os
 
-Only what must live in a home *and* is personal is here. Everything else was
-moved into the OS image; its decision record 0004 ("Where software and
-configuration go") is the rule for what belongs here.
+The image has the tools (zsh, Neovim, Starship, mise, fzf, ripgrep, fd and
+lazygit; its decision record 0026), and this repository brings their settings:
+the same shell and editor as on a Mac. Its decision record 0004 ("Where software
+and configuration go") is the rule for what belongs here.
+
+New users log in to zsh. An account made before that keeps bash until it
+switches:
+
+    homectl update "$USER" --shell=/usr/bin/zsh
 
 Nothing to run, usually. When localadmin names this repository for a user (in
 the machine defaults, at first boot, or with `ujust homed-user`), the image
@@ -143,8 +149,9 @@ Applied with nobody at the keyboard, so **every prompt needs a default**
 (`promptStringOnce . "key" "question" "default"`), and scripts that need a
 terminal check for one and skip without it.
 
-The Mac files are ignored on Linux (see `.chezmoiignore`), so what the image
-applies doesn't change because of them. CI checks that.
+What's tied to Mac apps (Ghostty, Secretive, Homebrew's docker plugins, the
+Mac setup scripts) is ignored on Linux; see `.chezmoiignore`. CI applies this
+repository on both and checks which files land.
 
 ## What's here, and where it came from
 
@@ -156,12 +163,12 @@ applies doesn't change because of them. CI checks that.
 | `run_after_20-github-auth.sh` | nothing on disk | `gh auth login` stores a token in your keyring: a secret, per user. Runs on every apply, so the sign-in waits for one with a terminal |
 | `macos/machine.sh`, `macos/Brewfile` | nothing in your home | The Mac's machine layer, above |
 | `macos/vscode/` | `~/Library/Application Support/Code/User/settings.json` (a link) and extensions | VS Code kept light: devcontainers carry each project's extensions |
-| `dot_zprofile`, `dot_zshrc`, `dot_zsh_plugins.txt` | `~/.zprofile`, `~/.zshrc`, `~/.zsh_plugins.txt` | Mac shell |
-| `dot_config/` | `~/.config/` (starship, ghostty, mise, nvim, git) | Mac tool settings |
+| `dot_zprofile`, `dot_zshrc`, `dot_zsh_plugins.txt` | `~/.zprofile`, `~/.zshrc`, `~/.zsh_plugins.txt` | zsh, the same on every OS |
+| `dot_config/` | `~/.config/` (starship, mise, nvim everywhere; ghostty and git signing on a Mac) | Tool settings |
 | `private_dot_ssh/private_config` | `~/.ssh/config` | Points SSH at Secretive's agent. Your own hosts go in `~/.ssh/config.d/` |
 | `dot_docker/create_config.json` | `~/.docker/config.json`, once | Lets the docker CLI find Homebrew's compose and buildx plugins. Created once, then Docker owns it |
-| `.chezmoiscripts/*-darwin-*` | nothing on disk | Mac setup steps: mise tools, Claude Code, VS Code, macOS preferences, Ollama, Neovim plugins. Each reruns only when what it installs changes |
-| `.chezmoiexternal.toml.tmpl` | `~/Library/Fonts/JetBrainsMonoNerdFont/` | The font, pinned by checksum |
+| `.chezmoiscripts/` | nothing on disk | Setup steps. Everywhere: mise's language versions and LazyVim's plugins. On a Mac (`*-darwin-*`): Claude Code, VS Code, macOS preferences, Ollama. Each reruns only when what it installs changes |
+| `.chezmoiexternal.toml.tmpl` | `~/.local/share/antidote/`, and the font in `~/Library/Fonts` or `~/.local/share/fonts` | antidote and the font, each pinned by checksum |
 
 ## Moved out of this repository
 

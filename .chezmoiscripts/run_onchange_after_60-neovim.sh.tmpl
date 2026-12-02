@@ -1,0 +1,14 @@
+#!/bin/bash
+# Installs LazyVim's plugins at the exact commits in lazy-lock.json, so every
+# account gets the same editor. Reruns when the lockfile changes:
+# {{ include "dot_config/nvim/lazy-lock.json" | sha256sum }}
+# Neovim comes from the machine: Homebrew on a Mac, the image on daily-driver-os.
+set -euo pipefail
+[[ -d /opt/homebrew/bin ]] && PATH="/opt/homebrew/bin:${PATH}"
+if ! command -v nvim >/dev/null; then
+	echo "neovim isn't installed here; skipping its plugins" >&2
+	exit 0
+fi
+# Not fatal, for the same reason as mise: Neovim installs anything missing on
+# its next start anyway.
+nvim --headless "+Lazy! restore" +qa || echo "LazyVim plugin restore failed; it retries when you open nvim" >&2

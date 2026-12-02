@@ -4,23 +4,13 @@ install.sh
 macos
 macos/**
 
-{{- /* The Mac user layer. Linux (daily-driver-os) gets these from its image,
-       so they stay off Linux and what it applies there doesn't change.
-       ".config" keeps chezmoi from creating an empty ~/.config there; drop it
-       once Linux has files of its own under dot_config/. */}}
+{{- /* Mac only. The shell and editor settings (zsh, Starship, mise, LazyVim)
+       apply everywhere; these are tied to Mac apps: Ghostty, Secretive's
+       SSH agent and signing key, and Homebrew's docker plugins. */}}
 {{- if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/*-darwin-*
-.zprofile
-.zshrc
-.zsh_plugins.txt
-.config
-.config/starship.toml
 .config/ghostty
 .config/ghostty/**
-.config/mise
-.config/mise/**
-.config/nvim
-.config/nvim/**
 .config/git
 .config/git/**
 .ssh

@@ -1,13 +1,11 @@
 # Login shells (Ghostty, VS Code's terminal and ssh all start one on macOS).
+# PATH for your own tools and EDITOR are in ~/.zshrc, so Linux terminals, which
+# start shells that aren't login shells, get them too.
 
 # Homebrew's shared prefix: PATH, MANPATH and zsh's fpath for its completions.
 if [[ -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
-
-# Per-user tools (Claude Code, uv tool installs, chezmoi's own scripts) win.
-typeset -U path
-path=("$HOME/.local/bin" $path)
 
 # Secretive's agent signs with Secure Enclave keys. ssh finds it through
 # ~/.ssh/config; git's commit signing needs it here.
@@ -16,5 +14,3 @@ if [[ -d ${_secretive:h} ]]; then
   export SSH_AUTH_SOCK=$_secretive
 fi
 unset _secretive
-
-export EDITOR=nvim VISUAL=nvim
